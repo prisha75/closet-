@@ -1,0 +1,82 @@
+{
+  "scoringWeights": {
+    "weather": 30,
+    "occasion": 25,
+    "color": 20,
+    "preferences": 15,
+    "variety": 10
+  },
+  "scoringModel": {
+    "weatherBase": 78,
+    "weatherLayerBonus": 12,
+    "summerFabricBonus": 12,
+    "waterproofBonus": 10,
+    "tooWarmPenalty": 20,
+    "windPenalty": 15,
+    "neutralBase": 85,
+    "tooManyColorsBase": 45,
+    "simplePaletteBonus": 12,
+    "colorPairBonus": 5,
+    "competingPatternPenalty": 30,
+    "nonNeutralColorLimit": 3,
+    "formalityMatch": 100,
+    "formalityMinimum": 35,
+    "formalityDistancePenalty": 23,
+    "preferenceBase": 72,
+    "favoriteColorBonus": 18,
+    "avoidColorPenalty": 55,
+    "styleBonus": 10,
+    "looseFitBonus": 8,
+    "modestCoverageBonus": 8,
+    "comfortableShoeBonus": 8,
+    "lightLayerPreferenceBonus": 8,
+    "heelPenalty": 50,
+    "recentItemScore": 15,
+    "novelItemScore": 90,
+    "emptyFitScore": 65
+  },
+  "occasions": {
+    "casual day": { "formality": [1, 3], "notes": "Relaxed, comfortable pieces are a good fit." },
+    "college/office": { "formality": [2, 4], "notes": "Choose polished pieces that are comfortable through the day." },
+    "formal meeting": { "formality": [4, 5], "notes": "Aim for a neat, tailored look." },
+    "date": { "formality": [2, 4], "notes": "Choose something comfortable that feels like you." },
+    "party/night out": { "formality": [3, 5], "notes": "A little polish or a statement detail works well." },
+    "wedding/festive": { "formality": [4, 5], "notes": "Festive or traditional pieces are welcome." },
+    "gym/sports": { "formality": [1, 2], "notes": "Prioritize movement and supportive shoes." },
+    "travel": { "formality": [1, 3], "notes": "Comfort and easy layers make travel simpler." },
+    "religious/cultural event": { "formality": [2, 5], "notes": "Choose coverage and cultural pieces that feel respectful to you." },
+    "custom": { "formality": [1, 5], "notes": "Use your own judgment for the occasion." }
+  },
+  "weather": {
+    "coldBelowCelsius": 10,
+    "coolBelowCelsius": 18,
+    "warmAboveCelsius": 25,
+    "rainChanceThreshold": 45,
+    "highUvThreshold": 6,
+    "strongWindKmh": 30,
+    "coldLayerCategories": ["outerwear", "scarf/belt/other accessory"],
+    "rainPreferredCategories": ["outerwear", "shoes"],
+    "warmPreferredCategories": ["top", "dress"]
+  },
+  "colors": {
+    "neutrals": ["black", "white", "cream", "beige", "brown", "grey", "navy"],
+    "complementary": [["blue", "orange"], ["green", "red"], ["purple", "yellow"]],
+    "analogous": [["blue", "green"], ["blue", "purple"], ["red", "orange"], ["pink", "purple"], ["green", "yellow"]],
+    "boldPatterns": ["floral", "checked", "printed", "striped"]
+  },
+  "accessories": {
+    "busyPatternsLimit": 1,
+    "simpleJewelleryTypes": ["stud earrings", "small hoops", "simple chain"],
+    "formalBagTypes": ["handbag", "clutch"],
+    "casualBagTypes": ["tote", "backpack"],
+    "closedShoeTypes": ["sneakers", "boots", "flats"],
+    "sportyShoeTypes": ["sneakers"],
+    "comfortableShoeTypes": ["sneakers", "flats", "boots"],
+    "statementJewelleryKeywords": ["statement", "chandelier", "bold"]
+  },
+  "explanation": {
+    "rain": "Rain is in the forecast, so a water-resistant layer and closed shoes help.",
+    "uv": "The UV index is high; sunglasses, a hat or a scarf can add coverage.",
+    "wind": "It's breezy; a secure layer is more practical than loose accessories."
+  }
+}

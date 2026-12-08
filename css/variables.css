@@ -1,0 +1,70 @@
+/* EDIT HERE: the complete visual palette, typography, spacing and shape system. */
+:root {
+  color-scheme: light;
+  --cream: #FFF6EC;
+  --peach: #FFD9C0;
+  --blush: #F8C8C4;
+  --apricot: #FFB98F;
+  --butter: #FFE8A8;
+  --sage: #D3E2C6;
+  --terracotta: #A95638;
+  --cocoa: #4A3428;
+  --muted: #79675D;
+  --card: #FFFFFF;
+  --line: #EBDDD0;
+  --danger: #A33B35;
+  --success: #43664B;
+  --swatch-black: #DDD5D0;
+  --swatch-white: #F9F4EC;
+  --swatch-cream: #F3E6D5;
+  --swatch-beige: #E8D0B2;
+  --swatch-brown: #C9A88D;
+  --swatch-grey: #D2D1D0;
+  --swatch-navy: #B7C7DA;
+  --swatch-blue: #B9D7EA;
+  --swatch-green: #C7DFC0;
+  --swatch-sage: #D3E2C6;
+  --swatch-red: #F4C7BF;
+  --swatch-pink: #F8C8C4;
+  --swatch-blush: #F8C8C4;
+  --swatch-orange: #F8C69E;
+  --swatch-yellow: #FFE8A8;
+  --swatch-purple: #D8C8E8;
+  --swatch-multi: #EBD8C8;
+  --shadow: 0 12px 32px rgb(87 57 35 / 9%);
+  --shadow-soft: 0 5px 16px rgb(87 57 35 / 7%);
+  --font-heading: "Fraunces", Georgia, serif;
+  --font-body: "Nunito", "Trebuchet MS", sans-serif;
+  --space-1: .35rem;
+  --space-2: .65rem;
+  --space-3: 1rem;
+  --space-4: 1.5rem;
+  --space-5: 2rem;
+  --space-6: 3rem;
+  --radius-sm: 12px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
+  --content-width: 1160px;
+  --focus-ring: 0 0 0 3px #8E4F35;
+}
+
+/* Optional warm-dark mode: only theme variables change. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --cream: #241D19;
+  --peach: #594133;
+  --blush: #563A3A;
+  --apricot: #D9875F;
+  --butter: #625338;
+  --sage: #394A3B;
+  --terracotta: #F0A27F;
+  --cocoa: #F8E9DB;
+  --muted: #C6B3A5;
+  --card: #302722;
+  --line: #514238;
+  --danger: #FF9B91;
+  --success: #A9D0A9;
+  --shadow: 0 12px 32px rgb(0 0 0 / 24%);
+  --shadow-soft: 0 5px 16px rgb(0 0 0 / 18%);
+  --focus-ring: 0 0 0 3px #FFD0B6;
+}
