@@ -1,3 +1,5 @@
+# closet-
+
 # ClosetMuse
 
 ClosetMuse helps you make outfits from the clothes you already own. It is a small, beginner-friendly website built with HTML, CSS and vanilla JavaScript modules. Closet photos, items, favorites and wear history stay in your browser's IndexedDB. No account is needed.
