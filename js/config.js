@@ -3,6 +3,8 @@ export const APP_NAME = "ClosetMuse";
 export const WEATHER_URL = "https://api.open-meteo.com/v1/forecast";
 export const GEOCODING_URL = "https://geocoding-api.open-meteo.com/v1/search";
 export const TAGGING_URL = "http://127.0.0.1:3001/api/tag";
+// EDIT HERE: change this only when the Python API is hosted somewhere else.
+export const API_BASE_URL = "http://127.0.0.1:8000/api/v1";
 export const IMAGE_MAX_WIDTH = 800;
 export const IMAGE_JPEG_QUALITY = 0.8;
 export const WEATHER_TIMEOUT_MS = 9000;

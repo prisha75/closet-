@@ -1,0 +1,12 @@
+fastapi
+uvicorn
+SQLAlchemy
+alembic
+pydantic
+pydantic-settings
+Pillow
+argon2-cffi
+PyJWT
+slowapi
+python-multipart
+email-validator

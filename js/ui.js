@@ -12,6 +12,9 @@ export function escapeHTML(value = "") {
 // Build a small collage using local item photos or an emoji fallback.
 export function renderCollage(items, label) {
   const contents = items.slice(0, 4).map((item) => {
+    if (item.thumbUrl) {
+      return `<img src="${escapeHTML(item.thumbUrl)}" alt="${escapeHTML(item.name)}">`;
+    }
     if (item.image instanceof Blob) {
       const url = URL.createObjectURL(item.image);
       activeCollageUrls.push(url);
@@ -64,7 +67,7 @@ export function renderShell(page, content, navItems) {
     <header class="topbar"><div class="container topbar-inner">
       <a class="brand" href="${pathPrefix}index.html"><span class="brand-mark" aria-hidden="true">✿</span><span>${escapeHTML(APP_NAME)}</span></a>
       <nav class="nav-links" aria-label="Main navigation">${navigation}</nav>
-      <a class="button button--small button--secondary" href="${pathPrefix}pages/settings.html">My style</a>
+      <div class="row wrap"><button class="button button--small button--secondary" type="button" data-auth-action>${window.__closetmuseSignedIn ? "Sign out" : "Sign in"}</button><a class="button button--small button--secondary" href="${pathPrefix}pages/settings.html">My style</a></div>
     </div></header>
     ${content}
     <nav class="mobile-tabs" aria-label="Mobile navigation">${mobileNavigation}</nav>

@@ -89,6 +89,9 @@ export async function renderCloset(grid, items) {
   grid.innerHTML = items.map((item) => {
     const color = colorHex(item.color);
     let image = `<div class="item-image" style="--item-color:${color}" role="img" aria-label="${escapeHTML(item.name)} preview">${categoryEmoji(item.category)}</div>`;
+    if (item.thumbUrl) {
+      image = `<div class="item-image"><img src="${escapeHTML(item.thumbUrl)}" alt="${escapeHTML(item.name)}"></div>`;
+    }
     if (item.image instanceof Blob) {
       const url = URL.createObjectURL(item.image);
       activeObjectUrls.push(url);

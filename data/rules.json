@@ -1,4 +1,73 @@
 {
+  "temperature_bands": [
+    {"key": "cold", "min_c": -100, "max_c": 9.99, "target_warmth": [4.0, 7.5], "needs_layer": true},
+    {"key": "cool", "min_c": 10, "max_c": 17.99, "target_warmth": [3.0, 5.5], "needs_layer": true},
+    {"key": "mild", "min_c": 18, "max_c": 25.99, "target_warmth": [1.5, 3.5], "needs_layer": false},
+    {"key": "warm", "min_c": 26, "max_c": 100, "target_warmth": [1.0, 2.5], "needs_layer": false}
+  ],
+  "weights": {
+    "weather": 30,
+    "occasion": 25,
+    "colour": 20,
+    "preference": 15,
+    "variety": 10
+  },
+  "slot_map": {
+    "top": "base", "bottom": "base", "dress": "base", "ethnic wear": "base",
+    "outerwear": "layer", "shoes": "shoes", "bag": "bag",
+    "jewellery": "jewellery", "scarf/belt/other accessory": "extra"
+  },
+  "colour_palette": {
+    "black": {"hex": "#000000", "neutral": true},
+    "white": {"hex": "#FFFFFF", "neutral": true},
+    "cream": {"hex": "#FFFDD0", "neutral": true},
+    "beige": {"hex": "#F5F5DC", "neutral": true},
+    "brown": {"hex": "#A52A2A", "neutral": true},
+    "grey": {"hex": "#808080", "neutral": true},
+    "navy": {"hex": "#000080", "neutral": true},
+    "blue": {"hex": "#0000FF", "neutral": false},
+    "green": {"hex": "#008000", "neutral": false},
+    "sage": {"hex": "#B2AC88", "neutral": false},
+    "red": {"hex": "#FF0000", "neutral": false},
+    "pink": {"hex": "#FFC0CB", "neutral": false},
+    "blush": {"hex": "#DE5D83", "neutral": false},
+    "orange": {"hex": "#FFA500", "neutral": false},
+    "yellow": {"hex": "#FFFF00", "neutral": false},
+    "purple": {"hex": "#800080", "neutral": false},
+    "multi": {"hex": "#808080", "neutral": false}
+  },
+  "style_profiles": {
+    "casual": {"preferred_patterns": ["solid", "striped"], "preferred_sub_types": ["t-shirt", "jeans", "sneakers"], "avoid_sub_types": ["heels"]},
+    "classy": {"preferred_patterns": ["solid"], "preferred_sub_types": ["blouse", "trousers", "handbag"], "avoid_sub_types": ["t-shirt"]},
+    "minimal": {"preferred_patterns": ["solid"], "preferred_sub_types": ["shirt", "trousers"], "avoid_sub_types": ["printed"]},
+    "streetwear": {"preferred_patterns": ["printed", "striped"], "preferred_sub_types": ["t-shirt", "sneakers", "backpack"], "avoid_sub_types": ["heels"]},
+    "ethnic/traditional": {"preferred_patterns": ["floral", "printed"], "preferred_sub_types": ["kurta", "ethnic set"], "avoid_sub_types": []},
+    "sporty": {"preferred_patterns": ["solid", "striped"], "preferred_sub_types": ["t-shirt", "sneakers"], "avoid_sub_types": ["heels"]},
+    "boho": {"preferred_patterns": ["floral", "printed"], "preferred_sub_types": ["blouse", "skirt", "scarf"], "avoid_sub_types": []}
+  },
+  "comfort_flags": {
+    "loose fits": {"reject_sub_types": []},
+    "modest coverage": {"reject_sub_types": []},
+    "no heels": {"reject_sub_types": ["heels"]},
+    "comfortable shoes": {"reject_sub_types": ["heels"]},
+    "light layers": {"reject_sub_types": ["coat"]}
+  },
+  "rain_unsuitable_sub_types": ["sandals", "handbag"],
+  "wind_sensitive_sub_types": ["skirt", "scarf", "belt"],
+  "weather_extras": {
+    "uv_high": ["hat", "sunglasses", "scarf"],
+    "rain": ["umbrella", "raincoat"],
+    "cold": ["scarf", "gloves", "coat"]
+  },
+  "jewellery_statement_by_sub_type": {
+    "earrings": 2, "necklace": 3, "bracelet": 2, "ring": 1,
+    "small hoops": 1, "stud earrings": 1, "simple chain": 1
+  },
+  "variety": {
+    "recent_days": 3,
+    "repeat_item_penalty": 0.35,
+    "repeat_outfit_days": 14
+  },
   "scoringWeights": {
     "weather": 30,
     "occasion": 25,

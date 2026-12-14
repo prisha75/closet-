@@ -5,6 +5,7 @@ import { addOutfit, addWearEvent, getItems, getWearHistory } from "./storage.js"
 import { getPreferences, savePreferences } from "./preferences.js";
 import { formatTemperature, getWeatherForCity, getWeatherForCurrentLocation } from "./weather.js";
 import { escapeHTML, releaseCollageImages, renderCollage, toast } from "./ui.js";
+import { apiFetch, isSignedIn } from "./api.js";
 
 // Render the weather, occasion and time-of-day controls for outfit planning.
 export function outfitsContent() {
@@ -91,9 +92,48 @@ export async function initOutfits() {
     document.querySelector("#occasion-note").textContent = rules.occasions[ruleKey].notes;
     const dayTime = document.querySelector("#day-time").value.toLowerCase();
     const outsideTime = document.querySelector("#outside-time").value.toLowerCase();
-    currentOutfits = generateOutfits(items, weather, occasion, rules, history).map((outfit) => ({
-      ...outfit,       explanation: `${outfit.explanation} Planned for ${dayTime}, ${outsideTime}.`
-    }));
+    if (isSignedIn()) {
+      try {
+        const result = await apiFetch("/outfits/generate", {
+          method: "POST",
+          body: JSON.stringify({
+            weather: {
+              temp_c: weather.temperature,
+              feels_like_c: weather.feelsLike,
+              condition: weather.condition,
+              rain_chance_pct: weather.rainChance,
+              wind_kmh: weather.wind,
+              uv_index: weather.uvIndex ?? 0,
+              humidity_pct: weather.humidity,
+            },
+            occasion,
+            time_of_day: dayTime,
+            count: 3,
+          }),
+        });
+        currentOutfits = result.outfits.map((outfit) => {
+          const slotValues = Object.values(outfit.slots);
+          const itemsInOutfit = slotValues.flatMap((value) => Array.isArray(value) ? value : value ? [value] : [])
+            .map(mapApiItem);
+          return {
+            id: outfit.temp_id,
+            items: itemsInOutfit,
+            score: outfit.score,
+            breakdown: outfit.breakdown,
+            explanation: `${outfit.explanation} Planned for ${dayTime}, ${outsideTime}.`,
+            notes: outfit.notes,
+          };
+        });
+      } catch (error) {
+        message.innerHTML = `<div class="empty-state card"><h2>Could not generate outfits</h2><p>${escapeHTML(error.message)}</p></div>`;
+        toast(error.message, "error");
+        currentOutfits = [];
+      }
+    } else {
+      currentOutfits = generateOutfits(items, weather, occasion, rules, history).map((outfit) => ({
+        ...outfit, explanation: `${outfit.explanation} Planned for ${dayTime}, ${outsideTime}.`
+      }));
+    }
     const reused = sessionStorage.getItem("closetmuse-reuse");
     if (reused) {
       try {
@@ -119,7 +159,38 @@ export async function initOutfits() {
         await addWearEvent({ id: createId(), outfitId: outfit.favoriteId || outfit.id, itemIds: outfit.items.map((item) => item.id), items: outfit.items, wornAt: new Date().toISOString() });
         toast("Added to your weekly planner.");
       } else if (event.target.closest("[data-swap]")) {
-        const changed = swapOutfitItem(outfit, items);
+        let changed = outfit;
+        if (isSignedIn()) {
+          const original = [...outfit.items].reverse()[0];
+          const slot = original.category === "top" || original.category === "bottom" || original.category === "dress"
+            ? "base" : original.category === "outerwear" ? "layer"
+              : original.category === "shoes" ? "shoes" : original.category === "bag" ? "bag"
+                : original.category === "jewellery" ? "jewellery" : "extras";
+          const result = await apiFetch("/outfits/swap", {
+            method: "POST",
+            body: JSON.stringify({
+              item_ids: outfit.items.map((item) => Number(item.id)),
+              slot,
+              occasion: document.querySelector("#occasion").value,
+              weather: {
+                temp_c: weather.temperature,
+                feels_like_c: weather.feelsLike,
+                condition: weather.condition,
+                rain_chance_pct: weather.rainChance,
+                wind_kmh: weather.wind,
+                uv_index: weather.uvIndex ?? 0,
+                humidity_pct: weather.humidity,
+              },
+            }),
+          });
+          const replacement = mapApiItem(result.item);
+          changed = {
+            ...outfit,
+            items: outfit.items.map((item) => item.category === original.category ? replacement : item),
+          };
+        } else {
+          changed = swapOutfitItem(outfit, items);
+        }
         currentOutfits = currentOutfits.map((entry) => entry.id === outfit.id ? changed : entry);
         renderOutfits(grid, currentOutfits);
         toast(changed === outfit ? "No alternate item of that type is available yet." : "One item swapped.");
@@ -160,6 +231,27 @@ function swapOutfitItem(outfit, items) {
     }
   }
   return outfit;
+}
+
+// Convert signed-in API item fields to the existing outfit-card shape.
+function mapApiItem(item) {
+  return {
+    id: String(item.id),
+    name: item.notes || item.sub_type || "Clothing item",
+    category: item.category,
+    subType: item.sub_type,
+    color: item.main_colour,
+    secondaryColor: item.secondary_colour || "",
+    pattern: item.pattern,
+    formality: item.formality,
+    season: item.season,
+    warmth: item.warmth,
+    waterproof: item.waterproof,
+    metalTone: item.metal_tone || "none",
+    laundry: item.in_laundry,
+    notes: item.notes || "",
+    thumbUrl: item.thumb_url,
+  };
 }
 
 // Choose a small visual symbol for each clothing category in text-first outfit cards.

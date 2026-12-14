@@ -4,6 +4,8 @@ import { initCloset } from "./closet.js";
 import { outfitsContent, initOutfits } from "./outfitPage.js";
 import { addItem, clearAllData, deleteOutfit, getItems, getOutfits, getWearHistory } from "./storage.js";
 import { clearPreferences, getPreferences, savePreferences } from "./preferences.js";
+import { apiFetch, getAccessToken, getStoredUser, isSignedIn, login, logout, register } from "./api.js";
+import { loadBackendPreferences } from "./preferences.js";
 import { escapeHTML, releaseCollageImages, renderCollage, renderShell, renderSkeletons, showModal, toast } from "./ui.js";
 
 const page = document.body.dataset.page || "home";
@@ -12,17 +14,56 @@ document.documentElement.dataset.theme = getPreferences().theme;
 
 // Start the selected page and report initialization errors visibly.
 async function start() {
+  window.__closetmuseSignedIn = isSignedIn();
+  if (isSignedIn()) {
+    await loadBackendPreferences();
+  }
   const content = page === "home" ? homeContent()
     : page === "closet" ? closetContent()
       : page === "outfits" ? outfitsContent()
         : page === "favorites" ? favoritesContent()
           : settingsContent();
   renderShell(page, content, NAV_ITEMS);
+  initAccountControls();
   if (page === "home") await initHome();
   if (page === "closet") await initCloset(document.querySelector("#closet-page"), loadSamples);
   if (page === "outfits") await initOutfits();
   if (page === "favorites") await initFavorites();
   if (page === "settings") initSettings();
+}
+
+// Sign in, register or sign out without changing the warm-pastel page layout.
+function initAccountControls() {
+  const button = document.querySelector("[data-auth-action]");
+  if (!button) return;
+  const user = getStoredUser();
+  button.textContent = isSignedIn() ? `Sign out · ${user?.display_name || user?.email || "Account"}` : "Sign in";
+  button.addEventListener("click", async () => {
+    if (isSignedIn()) {
+      if (!window.confirm("Sign out of ClosetMuse on this device?")) return;
+      await logout();
+      window.location.reload();
+      return;
+    }
+    const mode = await showModal(
+      "Sign in to ClosetMuse",
+      `<div class="field"><label for="auth-mode">Account action</label><select id="auth-mode" name="mode"><option value="login">Sign in</option><option value="register">Create account</option></select></div>
+       <div class="field"><label for="auth-email">Email</label><input id="auth-email" name="email" type="email" required></div>
+       <div class="field"><label for="auth-password">Password</label><input id="auth-password" name="password" type="password" minlength="8" required></div>
+       <div class="field"><label for="auth-name">Display name (sign-up only)</label><input id="auth-name" name="displayName" type="text" maxlength="60"></div>`,
+      "Continue",
+    );
+    if (!mode) return;
+    try {
+      if (mode.mode === "register") await register(mode.email, mode.password, mode.displayName);
+      else await login(mode.email, mode.password);
+      await loadBackendPreferences();
+      toast("Signed in. Your account wardrobe is ready.");
+      window.location.reload();
+    } catch (error) {
+      toast(error.message || "Could not sign in.", "error");
+    }
+  });
 }
 
 // Render the welcoming homepage and a small feature summary.
@@ -196,8 +237,20 @@ function initSettings() {
   });
   document.querySelector("#export-data").addEventListener("click", exportCloset);
   document.querySelector("#delete-data").addEventListener("click", async () => {
-    if (!window.confirm("Delete all closet items, photos, favorites, history and preferences from this browser? This cannot be undone.")) return;
+    if (!window.confirm("Delete your ClosetMuse account and all stored data? This cannot be undone.")) return;
     try {
+      if (isSignedIn()) {
+        const password = window.prompt("Enter your account password to confirm deletion.");
+        if (!password) return;
+        await apiFetch("/account", { method: "DELETE", body: JSON.stringify({ password }) });
+        localStorage.removeItem("closetmuse-access-token");
+        localStorage.removeItem("closetmuse-refresh-token");
+        localStorage.removeItem("closetmuse-user");
+        clearPreferences();
+        toast("Your account and data have been deleted.");
+        window.location.href = "../index.html";
+        return;
+      }
       await clearAllData(); clearPreferences(); toast("All ClosetMuse data has been deleted.");
       window.location.href = "../index.html";
     } catch (error) { toast(error.message || "Could not delete the data.", "error"); }
@@ -207,6 +260,18 @@ function initSettings() {
 // Export closet tags and compressed image data as a downloadable JSON file.
 async function exportCloset() {
   try {
+    if (isSignedIn()) {
+      const response = await apiFetch("/account/export");
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "closetmuse-account.zip";
+      link.click();
+      URL.revokeObjectURL(url);
+      toast("Your account export is ready.");
+      return;
+    }
     const items = await getItems();
     const records = await Promise.all(items.map(async (item) => ({
       ...item, image: item.image ? await blobToDataUrl(item.image) : null
