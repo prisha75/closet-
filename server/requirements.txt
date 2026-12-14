@@ -10,3 +10,10 @@ PyJWT
 slowapi
 python-multipart
 email-validator
+fastapi
+uvicorn
+python-dotenv
+httpx
+requests
+python-multipart
+pydantic
